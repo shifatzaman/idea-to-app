@@ -9,7 +9,7 @@ If the request names an existing file, or docs/SPEC.md exists but does not follo
 3. Challenge scope. Suggest what to leave out of the first version.
 4. Write docs/SPEC.md with the structure below, at most about 150 lines.
 5. Re-read it for contradictions, vague words ("fast", "secure", "easy") and requirements nobody could test. Fix them or list them as open questions.
-6. Follow review.md (in the same folder as this file) with `idea-to-app-spec-reviewer`.
+6. Follow review.md (in the same folder as this file) with `idea-to-app:spec-reviewer`.
 7. Stop and ask the user to review the spec, starting with the decisions only they can make.
 
 If docs/SPEC.md already follows the structure and the request adds something new, extend it: continue the ID numbering and never renumber. If the request adds nothing new, go straight to steps 5 to 7.

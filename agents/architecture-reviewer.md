@@ -1,5 +1,5 @@
 ---
-name: idea-to-app-architecture-reviewer
+name: architecture-reviewer
 description: Reviews docs/ARCHITECTURE.md and docs/PLAN.md for where the design breaks, including at scale. Use only when the idea-to-app workflow or the user asks for it.
 tools: Read, Grep, Glob
 model: inherit

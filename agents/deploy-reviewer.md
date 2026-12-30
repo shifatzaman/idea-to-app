@@ -1,5 +1,5 @@
 ---
-name: idea-to-app-deploy-reviewer
+name: deploy-reviewer
 description: Reviews docs/DEPLOY.md as the on-call engineer who must follow it. Use only when the idea-to-app workflow or the user asks for it.
 tools: Read, Grep, Glob, Bash
 model: inherit

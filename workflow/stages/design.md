@@ -16,4 +16,4 @@ Goal: PRODUCT.md, docs/DESIGN_BRIEF.md and UI slices marked in docs/PLAN.md. Wri
 
 Existing interface: use the skill's `document` command to record the current look in DESIGN.md before shaping anything, and keep that look unless the user asks for a redesign.
 
-Stop and ask the user to review the brief. The next command is `/idea-to-app next`, or `/idea-to-app go` to build several slices in a row.
+Stop and ask the user to review the brief. The next command is `/idea-to-app:next`, or `/idea-to-app:go` to build several slices in a row.

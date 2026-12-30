@@ -1,0 +1,12 @@
+{
+  "name": "idea-to-app",
+  "description": "The idea-to-app workflow for Claude Code",
+  "owner": { "name": "shifatzaman" },
+  "plugins": [
+    {
+      "name": "idea-to-app",
+      "source": "./",
+      "description": "Take a software project from idea to deployment plan: spec, architecture, small reviewed slices, runbook."
+    }
+  ]
+}

@@ -6,19 +6,31 @@ The project's state lives in files, not in the chat. Each stage runs in a fresh 
 
 ## Install
 
-You need Claude Code and git.
+In your terminal:
 
 ```bash
-git clone https://github.com/shifatzaman/idea-to-app.git
-cd idea-to-app
-./install.sh
+claude plugin install idea-to-app --marketplace shifatzaman/idea-to-app
 ```
 
-This copies the skill to `~/.claude/skills/idea-to-app` and the reviewer roles to `~/.claude/agents/`, so they are available in all your projects. To update, run `git pull && ./install.sh`. If an installed file differs, the script backs it up first.
+Or inside Claude Code:
 
-To share it with a team through one repository instead, copy `skills/idea-to-app` into that repository's `.claude/skills/` folder and the files in `agents/` into its `.claude/agents/` folder, then commit them.
+```text
+/plugin install idea-to-app --marketplace shifatzaman/idea-to-app
+```
 
-To uninstall, delete `~/.claude/skills/idea-to-app` and `~/.claude/agents/idea-to-app-*.md`.
+Start a new session, type `/idea-to-app:` and pick a command. This needs Claude Code 2.1.275 or later. On older versions, run `/plugin marketplace add shifatzaman/idea-to-app` and then `/plugin install idea-to-app@idea-to-app`.
+
+| To | Run in your terminal |
+|---|---|
+| Update | `claude plugin marketplace update idea-to-app && claude plugin update idea-to-app@idea-to-app` |
+| Uninstall | `claude plugin uninstall idea-to-app@idea-to-app` |
+| Install for everyone in one repository | Add `--scope project` to the install command, then commit `.claude/settings.json`. Each person still installs it once |
+
+To update automatically, open `/plugin`, go to **Marketplaces**, and turn on auto-update for `idea-to-app`.
+
+### If you used the old install.sh
+
+The commands changed from `/idea-to-app go` to `/idea-to-app:go`. So that you do not have both, delete the folder `~/.claude/skills/idea-to-app` and the files in `~/.claude/agents/` whose names start with `idea-to-app-`.
 
 ## Quick start
 
@@ -30,22 +42,22 @@ claude
 Then, inside Claude Code:
 
 ```text
-/idea-to-app spec a web app where small teams track shared expenses
+/idea-to-app:spec a web app where small teams track shared expenses
     answer the questions, review docs/SPEC.md
 /clear
-/idea-to-app plan
+/idea-to-app:plan
     choose a stack, review docs/ARCHITECTURE.md and docs/PLAN.md
 /clear
-/idea-to-app design
+/idea-to-app:design
     optional, for apps with a user interface
 /clear
-/idea-to-app next
+/idea-to-app:next
     review the diff, then say "approved, commit it"
 /clear
-/idea-to-app next
+/idea-to-app:next
     ...repeat until every slice is done
 /clear
-/idea-to-app deploy
+/idea-to-app:deploy
     review docs/DEPLOY.md
 ```
 
@@ -53,14 +65,14 @@ Then, inside Claude Code:
 
 | Command | What it does | Output |
 |---|---|---|
-| `/idea-to-app go [idea] [slices]` | Runs the stages below in order and stops at checkpoints | All of the below |
-| `/idea-to-app spec <idea>` | Interviews you, then writes numbered, testable requirements | `docs/SPEC.md` |
-| `/idea-to-app spec <file>` | Imports a spec you already have and asks only about gaps | `docs/SPEC.md` |
-| `/idea-to-app plan` | Compares stacks, waits for your choice, designs the architecture and splits the work into slices | `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/CODE_STYLE.md`, `CLAUDE.md` |
-| `/idea-to-app design` | Optional, for apps with a user interface. Plans the look and main screens with Impeccable | `PRODUCT.md`, `docs/DESIGN_BRIEF.md` |
-| `/idea-to-app next [slice-id]` | Builds one slice, has it reviewed and tested, then stops before committing | A branch with changes to review |
-| `/idea-to-app deploy` | Writes the deployment runbook. It does not deploy | `docs/DEPLOY.md` |
-| `/idea-to-app status` | Shows what is done and what comes next | Nothing changes |
+| `/idea-to-app:go [idea] [slices]` | Runs the stages below in order and stops at checkpoints | All of the below |
+| `/idea-to-app:spec <idea>` | Interviews you, then writes numbered, testable requirements | `docs/SPEC.md` |
+| `/idea-to-app:spec <file>` | Imports a spec you already have and asks only about gaps | `docs/SPEC.md` |
+| `/idea-to-app:plan` | Compares stacks, waits for your choice, designs the architecture and splits the work into slices | `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/CODE_STYLE.md`, `CLAUDE.md` |
+| `/idea-to-app:design` | Optional, for apps with a user interface. Plans the look and main screens with Impeccable | `PRODUCT.md`, `docs/DESIGN_BRIEF.md` |
+| `/idea-to-app:next [slice-id]` | Builds one slice, has it reviewed and tested, then stops before committing | A branch with changes to review |
+| `/idea-to-app:deploy` | Writes the deployment runbook. It does not deploy | `docs/DEPLOY.md` |
+| `/idea-to-app:status` | Shows what is done and what comes next | Nothing changes |
 
 Claude never starts this skill by itself. It runs only when you type the command.
 
@@ -85,9 +97,9 @@ How it works:
 
 The reviewers have no file-editing tools. The code reviewer, tester and deployment reviewer can run shell commands, and are instructed not to change your project.
 
-Reviews use extra tokens. Add `--quick` to skip them for simple work, for example `/idea-to-app next --quick`. You can also call a role directly: "use the idea-to-app-architecture-reviewer subagent to review docs/ARCHITECTURE.md".
+Reviews use extra tokens. Add `--quick` to skip them for simple work, for example `/idea-to-app:next --quick`. You can also call a role directly: "use the idea-to-app:architecture-reviewer subagent to review docs/ARCHITECTURE.md".
 
-To change a role's model or focus, edit its file in `agents/` and run `./install.sh` again.
+To change a role's model or focus, see [Customise](#customise).
 
 ## UI design with Impeccable
 
@@ -100,7 +112,7 @@ npx impeccable install
 Start a new Claude Code session, then run this after `plan`:
 
 ```text
-/idea-to-app design
+/idea-to-app:design
 ```
 
 | Step | What happens |
@@ -129,7 +141,7 @@ The plan stage adds `docs/CODE_STYLE.md` to your project: small functions, short
 2. **Author:** Claude reads the document before writing each slice and cleans up its own diff.
 3. **Code reviewer:** judges what a linter cannot, such as whether a name is clear or a split makes sense.
 
-Edit `docs/CODE_STYLE.md` to change one project, or `skills/idea-to-app/templates/` to change the defaults for new ones. Existing style documents are kept.
+Edit `docs/CODE_STYLE.md` to change one project, or `workflow/templates/` to change the defaults for new ones. Existing style documents are kept.
 
 ## What to review at each stage
 
@@ -145,10 +157,10 @@ A slice moves from `todo` to `review` to `done` in `docs/PLAN.md`. It becomes `d
 To avoid typing each command, use `go`:
 
 ```text
-/idea-to-app go a web app where small teams track shared expenses
-/idea-to-app go ./spec.md
-/idea-to-app go          resume from wherever the project is
-/idea-to-app go 5        build up to 5 slices before the next checkpoint
+/idea-to-app:go a web app where small teams track shared expenses
+/idea-to-app:go ./spec.md
+/idea-to-app:go          resume from wherever the project is
+/idea-to-app:go 5        build up to 5 slices before the next checkpoint
 ```
 
 | Part | How it runs |
@@ -180,7 +192,7 @@ Use the separate commands when you want to review each slice before the next one
 Point the spec stage at the file:
 
 ```text
-/idea-to-app spec ./spec.md
+/idea-to-app:spec ./spec.md
 ```
 
 Claude then:
@@ -190,13 +202,13 @@ Claude then:
 3. Has the spec reviewer check the result.
 4. Lists what it added and anything it left out.
 
-Your original file is not changed. If the file is already at `docs/SPEC.md`, run `/idea-to-app spec docs/SPEC.md`. It is restructured in place, and a copy is saved as `docs/SPEC.original.md` unless the current version is already committed.
+Your original file is not changed. If the file is already at `docs/SPEC.md`, run `/idea-to-app:spec docs/SPEC.md`. It is restructured in place, and a copy is saved as `docs/SPEC.original.md` unless the current version is already committed.
 
-If your spec already has numbered requirements with acceptance criteria, you can save it as `docs/SPEC.md` and go straight to `/idea-to-app plan`. This skips the spec review.
+If your spec already has numbered requirements with acceptance criteria, you can save it as `docs/SPEC.md` and go straight to `/idea-to-app:plan`. This skips the spec review.
 
 ## Existing projects
 
-Run `/idea-to-app spec <feature>` in the existing repository. The plan stage keeps the current stack and patterns unless the spec makes that impossible. If `docs/SPEC.md` already exists, new requirements are added to it.
+Run `/idea-to-app:spec <feature>` in the existing repository. The plan stage keeps the current stack and patterns unless the spec makes that impossible. If `docs/SPEC.md` already exists, new requirements are added to it.
 
 For small fixes, skip this workflow and ask Claude directly.
 
@@ -211,28 +223,34 @@ For small fixes, skip this workflow and ask Claude directly.
 
 ## Customise
 
-The skill is plain Markdown:
+Everything is plain Markdown:
 
 ```text
+.claude-plugin/       plugin and marketplace details
 agents/               one file per reviewer role
-skills/idea-to-app/
-├── templates/        code style and lint limits
-├── SKILL.md          command routing and rules for every stage
-└── stages/
-    ├── go.md         automatic mode and its stop rules
-    ├── spec.md       interview topics and spec structure
-    ├── plan.md       stack choice, slicing rules, guardrails
-    ├── design.md     UI planning with Impeccable
-    ├── next.md       build, test and review loop
-    ├── deploy.md     runbook contents
-    └── review.md     how findings are handled
+skills/               one short entry point per command
+workflow/
+├── rules.md          rules for every stage
+├── stages/           instructions for each stage, plus review.md
+└── templates/        code style and lint limits
 ```
 
-Useful first changes are your preferred stack and cloud provider in `plan.md`, and your testing or commit conventions in `next.md`. Edit the files here and run `./install.sh` again.
+To use your own version, fork the repository and install from your fork, or work from a local clone:
+
+```bash
+claude plugin uninstall idea-to-app@idea-to-app
+claude plugin marketplace remove idea-to-app
+git clone https://github.com/shifatzaman/idea-to-app.git
+claude plugin install idea-to-app --marketplace ./idea-to-app
+```
+
+With a local clone, your edits take effect in the next session or after `/reload-plugins`.
+
+Useful first changes are your preferred stack and cloud provider in `workflow/stages/plan.md`, and your testing or commit conventions in `workflow/stages/next.md`. After a change, run `claude plugin validate .` in the clone.
 
 ## Troubleshooting
 
-- **A reviewer is not found:** run `./install.sh` again, then start a new session.
-- **The command does not appear:** check that `~/.claude/skills/idea-to-app/SKILL.md` exists, then start a new session.
+- **A reviewer is not found:** open `/plugin` and check that `idea-to-app` is enabled, then start a new session.
+- **The commands do not appear:** run `claude plugin list` to check that it is installed and enabled, then start a new session.
 - **`next` stops because of uncommitted changes:** commit or stash them. It does this to keep each slice's diff clean.
 - **A slice is too big:** ask Claude to split it in `docs/PLAN.md` before building it.

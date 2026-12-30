@@ -1,5 +1,5 @@
 ---
-name: idea-to-app-tester
+name: tester
 description: Independently tests one implementation slice by running it and trying to break it. Use only when the idea-to-app workflow or the user asks for it.
 tools: Read, Grep, Glob, Bash
 model: sonnet
