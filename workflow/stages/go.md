@@ -6,7 +6,7 @@ Request form: `[idea or file]`. `--quick` is ignored here; say so if it was give
 
 ## 1. Find the starting point
 
-If the project already has commits, follow sections 1 and 2 of pull-request.md (in the same folder as this file) here in the conversation. Work that is waiting, or left over from an earlier version, comes before everything below.
+If the project already has commits, follow section 2 of pull-request.md (in the same folder as this file) here in the conversation, and "Older projects" in its section 1 if the plan has `review` or `built` slices. Work that is waiting, or left over from an earlier version, comes before everything below.
 
 Then use the first line that matches:
 
@@ -21,7 +21,7 @@ If a file was left from an earlier session and it is not clear that the user app
 
 ## 2. Spec, plan and design: in this conversation
 
-Follow the stage file in the same folder as this one. These stages need the user's answers, so do them here, not in a subagent. At the end of each, ask for approval as usual. When the user approves, commit the documents and start the next stage without asking for a command. Run section 1 of pull-request.md before the first of these commits. The documents go on the default branch only while no slice has been merged and the project has no earlier code; otherwise use a `docs/` branch and a pull request, and wait for the merge.
+Follow the stage file in the same folder as this one. These stages need the user's answers, so do them here, not in a subagent. At the end of each, ask for approval as usual. When the user approves, commit the documents and start the next stage without asking for a command. Run steps 1 and 2 of section 1 of pull-request.md before the first of these commits, and steps 3 to 6 once all planning documents are committed, just before the first slice. The documents go on the default branch only while no slice has been merged and the project has no earlier code; otherwise use a `docs/` branch and a pull request, and wait for the merge.
 
 Before the first slice, say in a few lines how it works: one slice, one pull request, and nothing further until the user merges it. Say that you will push branches and open pull requests, but never merge or deploy. Wait for a yes.
 
