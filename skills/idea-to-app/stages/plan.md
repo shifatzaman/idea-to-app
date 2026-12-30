@@ -2,7 +2,7 @@
 
 Goal: docs/ARCHITECTURE.md, docs/PLAN.md, docs/CODE_STYLE.md and a short CLAUDE.md. Write no application code.
 
-Read docs/SPEC.md. If it is missing, stop and point to the `spec` stage. If an open question affects the architecture, ask it first.
+Read docs/SPEC.md. If it is missing, stop and point to the `spec` stage. If it has no requirement IDs or acceptance criteria, stop and suggest `/idea-to-app spec docs/SPEC.md`, because slices and tests depend on them. If an open question affects the architecture, ask it first.
 
 ## 1. Choose the architecture and stack
 

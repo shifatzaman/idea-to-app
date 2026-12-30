@@ -1,7 +1,7 @@
 ---
 name: idea-to-app
 description: Take a software project from idea to deployment in stages - spec, plan, one reviewable slice at a time, deployment plan. Use for new projects or sizeable features.
-argument-hint: "spec <idea> | plan | next [slice-id] | deploy | status   (add --quick to skip review)"
+argument-hint: "spec <idea or file> | plan | next [slice-id] | deploy | status   (add --quick to skip review)"
 disable-model-invocation: true
 allowed-tools: Read(~/.claude/skills/idea-to-app/**)
 ---

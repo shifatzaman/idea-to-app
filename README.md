@@ -51,6 +51,7 @@ Then, inside Claude Code:
 | Command | What it does | Output |
 |---|---|---|
 | `/idea-to-app spec <idea>` | Interviews you, then writes numbered, testable requirements | `docs/SPEC.md` |
+| `/idea-to-app spec <file>` | Imports a spec you already have and asks only about gaps | `docs/SPEC.md` |
 | `/idea-to-app plan` | Compares stacks, waits for your choice, designs the architecture and splits the work into slices | `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/CODE_STYLE.md`, `CLAUDE.md` |
 | `/idea-to-app next [slice-id]` | Builds one slice, has it reviewed and tested, then stops before committing | A branch with changes to review |
 | `/idea-to-app deploy` | Writes the deployment runbook. It does not deploy | `docs/DEPLOY.md` |
@@ -101,6 +102,25 @@ Edit `docs/CODE_STYLE.md` to change one project, or `skills/idea-to-app/template
 - **Deployment plan:** Look for `UNVERIFIED` markers, then rehearse the release and the rollback in a non-production environment.
 
 A slice moves from `todo` to `review` to `done` in `docs/PLAN.md`. It becomes `done` only when you approve it.
+
+## Already have a spec?
+
+Point the spec stage at the file:
+
+```text
+/idea-to-app spec ./spec.md
+```
+
+Claude then:
+
+1. Keeps your decisions, scope and wording, and asks only about gaps and contradictions.
+2. Writes `docs/SPEC.md` with numbered requirements and acceptance criteria, which the later stages depend on. Criteria it had to write itself are marked `(proposed)` for you to confirm.
+3. Has the spec reviewer check the result.
+4. Lists what it added and anything it left out.
+
+Your original file is not changed. If the file is already at `docs/SPEC.md`, run `/idea-to-app spec docs/SPEC.md`. It is restructured in place, and a copy is saved as `docs/SPEC.original.md` unless the current version is already committed.
+
+If your spec already has numbered requirements with acceptance criteria, you can save it as `docs/SPEC.md` and go straight to `/idea-to-app plan`. This skips the spec review.
 
 ## Existing projects
 
