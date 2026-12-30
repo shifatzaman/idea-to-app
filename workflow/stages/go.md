@@ -8,6 +8,8 @@ Request form: `[idea or file]`. `--quick` is ignored here; say so if it was give
 
 If the project already has commits, follow section 2 of pull-request.md (in the same folder as this file) here in the conversation, and "Older projects" in its section 1 if the plan has `review` or `built` slices. Work that is waiting, or left over from an earlier version, comes before everything below.
 
+Before the first slice of this session, or any earlier pull request, run section 1 of pull-request.md, skipping what already exists. This applies to every starting point below.
+
 Then use the first line that matches:
 
 - No docs/SPEC.md, or it does not follow the structure in spec.md: start at `spec`.
