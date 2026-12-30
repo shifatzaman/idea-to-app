@@ -32,7 +32,7 @@ To update automatically, open `/plugin`, go to **Marketplaces**, and turn on aut
 
 ### Updating a project started with an earlier version
 
-Run `/idea-to-app:go` or `/idea-to-app:next` as usual. It asks which finished slices you have approved, offers to add the pull request rule to `CLAUDE.md`, and points you to `design` if the look was never agreed.
+Run `/idea-to-app:go` or `/idea-to-app:next` as usual. It first takes any finished but unmerged slices through a review and a pull request, offers to add the pull request rule to `CLAUDE.md`, and points you to `design` if the look was never agreed.
 
 ### If you used the old install.sh
 
@@ -141,7 +141,7 @@ Every code change follows the same path, including small fixes and changes made 
 4. You review it on GitHub. Comment there or in the chat, then run `/idea-to-app:fix address the feedback on PR 12`, or simply say so during `go`.
 5. You merge. Only then does the next slice start.
 
-This needs a GitHub repository and the [GitHub CLI](https://cli.github.com), signed in with `gh auth login`. Without a remote, you get the same review on a local branch instead.
+The first time, Claude helps you set up the repository and asks before creating or pushing anything. This needs a GitHub account and the [GitHub CLI](https://cli.github.com), signed in with `gh auth login`. Without a remote, you get the same review on a local branch instead.
 
 The plan stage adds this rule to your project's `CLAUDE.md`, so it also covers changes you ask for without using a command. That is an instruction, not a lock. For a firm guarantee, turn on branch protection for your main branch on GitHub and require a pull request.
 
@@ -251,6 +251,6 @@ Useful first changes are your preferred stack and cloud provider in `workflow/st
 
 - **A reviewer is not found:** open `/plugin` and check that `idea-to-app` is enabled, then start a new session.
 - **The commands do not appear:** run `claude plugin list` to check that it is installed and enabled, then start a new session.
-- **`next` stops because of uncommitted changes:** commit or stash them. It does this to keep each slice's diff clean.
+- **`next` stops because of uncommitted changes:** move them to their own branch or stash them. Do not commit them to your main branch, because they would skip the review.
 - **`next` says a pull request is open:** merge it or give feedback first. Slices are built one at a time so that nothing depends on unapproved code.
 - **A slice is too big:** ask Claude to split it in `docs/PLAN.md` before building it.

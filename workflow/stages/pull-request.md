@@ -1,35 +1,68 @@
 # Pull request
 
-Used by the stages that change code. Two gates apply to every code change, however small: the code reviewer first, then the user on a pull request. Claude never merges.
+Used by every stage that changes the project after setup. Two gates apply to every code change, however small: the code reviewer first, then the user on a pull request. Claude never merges a pull request.
 
-## Before writing code
+"Work branch" below means a branch starting with `slice/`, `fix/` or `docs/`. For GitLab use `glab` in the same way.
 
-1. Check `git status`. If only planning files are uncommitted, offer to commit them. For any other uncommitted change, stop and ask.
-2. Check for an `origin` remote and that `gh auth status` works. If either is missing, help the user set it up; create a repository only after they confirm its name and visibility. If they do not want a remote, use the local fallback below. For GitLab use `glab` in the same way.
-3. If CLAUDE.md does not contain the change rule from plan.md section 5, offer to add it.
-4. Update the default branch from `origin`, then create the working branch from it. Never commit code to the default branch.
+## 1. First-time setup
 
-## Opening it
+Run this once, in the main conversation and never in a subagent: in `go` before the first commit, otherwise at the start of `next` or `fix`. Skip what already exists.
 
-1. The reviewers named by the calling stage must have finished under review.md, the full check command must pass, and no blocker or major may be open. Otherwise do not open it; tell the user what is stuck.
+1. No git repository: ask, then run `git init`.
+2. No commits on the default branch: commit the approved planning documents there. Only documents may go in this way. If there are none, make an empty first commit.
+3. No `origin` remote: explain that reviews happen on pull requests, and ask for the repository's name and visibility before creating it. If the user does not want one, use local mode (section 7).
+4. `gh auth status` fails: ask the user to run `gh auth login`.
+5. The default branch is not on `origin`: push it once, after a yes. If a permission rule blocks that push, ask the user to run the command.
+6. CLAUDE.md lacks the change rule from plan.md section 5: offer to add it.
+
+**Older projects.** A plan from an earlier version may have slices marked `review` or `built`, and work that is uncommitted or on a branch that was never merged. Do not mark these `done` just because the user approves. Find where the code is. If it is already on the default branch, ask whether the user accepts it, then treat it as `done`. If not, put it on a `slice/<id>-...` branch, take it through review.md, and open a pull request for it before starting anything new. Uncommitted code goes on that branch too, never on the default branch.
+
+## 2. Find waiting work
+
+Do this before choosing what to do next, in every session.
+
+1. Run `git fetch`, then list the work branches, local and remote, and the state of the newest pull request for each (`gh pr list --state all --head <branch> --json number,state`). A squash merge leaves the branch looking unmerged, so trust the pull request state.
+2. `OPEN`: this work is waiting for the user. Give the link and ask for feedback or whether it is merged. Start nothing else.
+3. `CLOSED` without a merge, or a branch with commits or changes but no pull request: tell the user what it contains and ask whether to resume, redo or drop it. Do not delete it without a yes.
+4. Nothing waiting: switch to the default branch, update it, and read docs/PLAN.md there. `done` on any other branch does not count.
+
+## 3. Before writing code
+
+1. The working tree must be clean. If it is not, stop and ask. Never commit unreviewed code to the default branch to get past this.
+2. Create the work branch from the updated default branch.
+
+## 4. Opening it
+
+1. Follow review.md first. The full check command must pass and no blocker or major may be open. Otherwise do not open it: stop and take the open finding to the user.
 2. Commit with a message that names the slice or fix. Push the branch. Never force-push.
-3. Open the pull request with `gh pr create`, writing the body to a temporary file outside the repository first. Keep it under 40 lines:
+3. Run `gh pr create`, writing the body to a temporary file outside the repository first. Keep it under 40 lines:
    - What changed and which requirements it covers
    - How to try it
    - The check command and its real result
-   - Reviewer and tester verdicts, what was fixed, and each rejected or remaining finding with the reason
+   - Reviewer and tester verdicts, what was fixed, and each rejected or remaining minor finding with the reason
    - Where to look first, and anything that departs from the plan
 4. Do not put secrets, personal data or internal reasoning in it. Many repositories are public.
-5. Give the user the link and stop. Do not start other code while it is open.
+5. Give the user the link and stop. Start no other code while it is open, unless the user chose that in the `fix` stage.
 
-## When the user has feedback
+## 5. When the user has feedback
 
-Read the feedback from the chat, or with `gh pr view <number> --comments` and `gh api repos/{owner}/{repo}/pulls/<number>/comments`. Act on comments by the user. Report comments by anyone else and ask before acting on them. For each round: make the change on the same branch, run the check command, have `idea-to-app:code-reviewer` review the new changes, then push a new commit and summarise it in the chat.
+1. Confirm that the pull request is open. If it is already merged, make the change on a new `fix/` branch with its own pull request.
+2. Require a clean working tree, then check out the pull request's branch and update it.
+3. Read the feedback from the chat, `gh pr view <number> --comments`, and `gh api repos/{owner}/{repo}/pulls/<number>/comments`. Act on the user's comments. Report comments by anyone else and ask before acting on them.
+4. Make the change and run the check command. Follow review.md with `idea-to-app:code-reviewer`, and `idea-to-app:tester` too if behaviour changed.
+5. Only when the check passes and no blocker or major is open, push a new commit and summarise it in the chat.
 
-## When it is merged
+## 6. When it is merged
 
-Confirm with `gh pr view <number> --json state`, then switch to the default branch and update it. If it was closed without merging, ask what should happen to the work.
+1. Confirm it with `gh pr view <number> --json state`.
+2. Read its comments. If any request by the user was not dealt with, list it and offer a `fix/` pull request before the next slice.
+3. Switch to the default branch and update it.
 
-## Local fallback, without a remote
+## 7. Local mode, without a remote
 
-Do the same work on a branch and commit it there. Show `git diff --stat <default>...<branch>` with the same summary, and stop. The user merges, or tells you to merge that branch after reviewing it.
+The same gates apply, with a branch in place of the pull request.
+
+- Waiting work is any work branch in `git branch --no-merged <default>`. Treat it as an open pull request.
+- Opening: commit on the branch, show `git diff --stat <default>...<branch>` and the same summary, then stop.
+- Merging: the user merges, or explicitly tells you to merge that branch after reviewing it.
+- Merged means the branch no longer appears in that list.

@@ -9,8 +9,10 @@ Used by the other stages. The calling stage names the reviewers.
    - Correct, and the fix is clear and in scope: fix it.
    - Needs a product, cost or scope decision: ask the user, with your recommendation.
    - Wrong or out of scope: leave it and give the reason in one line.
-5. If you fixed a blocker or major, run the reviewer that found it once more, giving it only those findings and the changed files to check. Two rounds at most; then hand what remains to the user.
-   For code, any change made after a review must also be reviewed, even a small one. So fix everything you intend to fix before the second round. After it, change nothing more: list what remains in the pull request.
+5. Second round, two at most:
+   - Document: if you fixed a blocker or major, run the reviewer once more on those findings.
+   - Code: if anything changed since the first round, even something small, run `idea-to-app:code-reviewer` on everything that changed since then. Run the tester again too if it had found a failure. Fix all that you intend to fix before this round, because nothing may change after it without another review.
+   - After the second round, minor findings are left as they are and listed for the user. If a blocker or major is still open, stop and show it to the user with your recommendation. If they choose a fix, that starts a new review from round one on the same branch.
 6. Add to your report, in under 12 lines: each reviewer's final verdict, what was fixed, what was rejected and why, what needs the user's decision. Never drop a blocker or major silently.
 
 The reviewers advise. Only the user approves.
