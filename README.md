@@ -53,6 +53,7 @@ Then, inside Claude Code:
 
 | Command | What it does | Output |
 |---|---|---|
+| `/idea-to-app auto [idea] [slices]` | Runs the stages below in order and stops at checkpoints | All of the below |
 | `/idea-to-app spec <idea>` | Interviews you, then writes numbered, testable requirements | `docs/SPEC.md` |
 | `/idea-to-app spec <file>` | Imports a spec you already have and asks only about gaps | `docs/SPEC.md` |
 | `/idea-to-app plan` | Compares stacks, waits for your choice, designs the architecture and splits the work into slices | `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/CODE_STYLE.md`, `CLAUDE.md` |
@@ -137,7 +138,42 @@ Edit `docs/CODE_STYLE.md` to change one project, or `skills/idea-to-app/template
 - **Slice:** Read the tests first, then the code. Check that the report shows a real command and result.
 - **Deployment plan:** Look for `UNVERIFIED` markers, then rehearse the release and the rollback in a non-production environment.
 
-A slice moves from `todo` to `review` to `done` in `docs/PLAN.md`. It becomes `done` only when you approve it.
+A slice moves from `todo` to `review` to `done` in `docs/PLAN.md`. It becomes `done` only when you approve it. In automatic mode, a finished slice is `built` until then.
+
+## Automatic mode
+
+To avoid typing each command, use `auto`:
+
+```text
+/idea-to-app auto a web app where small teams track shared expenses
+/idea-to-app auto ./spec.md
+/idea-to-app auto          resume from wherever the project is
+/idea-to-app auto 5        build up to 5 slices before the next checkpoint
+```
+
+| Part | How it runs |
+|---|---|
+| Spec, plan, design | In your conversation. You answer questions and approve each one, then the next starts by itself |
+| Slices | One after another without you, each in its own subagent with a clean context, reviewed, tested and committed separately |
+| Checkpoint | Every 3 slices by default (8 at most). You review the commits and say whether to continue |
+| Deployment plan | Written at the end. Nothing is deployed |
+
+It stops early and asks you when:
+
+- a slice involves sign-in, payments, personal data, migrations, deletion, a public interface, credentials or any deployment
+- it needs a decision, or finds that the spec or architecture is wrong
+- the checks fail, or a serious review finding is still open
+
+It works on its own branch and is instructed never to push, merge or deploy. To enforce that, accept the guardrails offered in the plan stage and keep Claude Code in a permission mode you are comfortable with.
+
+Good to know:
+
+- Mistakes build on each other between checkpoints, so start with the default of 3 and raise it once you trust the results.
+- Your plan's usage limits still apply. The files keep the state, so run `auto` again to resume.
+- `--quick` is ignored, because the review is the only check between slices.
+- Press `Esc` to stop at any time.
+
+Use the separate commands when you want to review each slice before the next one starts.
 
 ## Already have a spec?
 
@@ -183,6 +219,7 @@ skills/idea-to-app/
 ├── templates/        code style and lint limits
 ├── SKILL.md          command routing and rules for every stage
 └── stages/
+    ├── auto.md       automatic mode and its stop rules
     ├── spec.md       interview topics and spec structure
     ├── plan.md       stack choice, slicing rules, guardrails
     ├── design.md     UI planning with Impeccable

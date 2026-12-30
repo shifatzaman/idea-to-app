@@ -3,7 +3,7 @@
 Goal: exactly one slice, implemented, tested and ready for review.
 
 1. Check `git status`. If only the planning files are uncommitted (docs/, CLAUDE.md, .claude/settings.json), offer to commit them first. For any other uncommitted change, stop and ask. If the folder is not a git repository, ask before running `git init`.
-2. In docs/PLAN.md find the slice named in the request, otherwise the first `todo` whose dependencies are `done`. If a slice is in `review`, ask about that one first. Read only that slice, the requirements it covers in docs/SPEC.md, the relevant part of docs/ARCHITECTURE.md, and docs/CODE_STYLE.md if it exists.
+2. In docs/PLAN.md find the slice named in the request, otherwise the first `todo` whose dependencies are `done`. If a slice is in `review` or `built`, ask about that one first. Read only that slice, the requirements it covers in docs/SPEC.md, the relevant part of docs/ARCHITECTURE.md, and docs/CODE_STYLE.md if it exists.
 3. State the approach in at most 8 lines: files to touch, tests to write, anything the plan got wrong. Wait for approval if the slice touches authentication, payments, data migration, deletion or a public interface, or if it departs from the plan. Otherwise continue.
 4. Work on a branch named `slice/<id>-<short-name>`, created from the default branch once earlier slices are merged.
 5. Write the tests from the acceptance criteria first and confirm they fail for the right reason. Then write the least code that makes them pass. Tooling and configuration need a check that runs, not an invented unit test.
