@@ -29,7 +29,7 @@ Components and their responsibilities, one Mermaid diagram, data model, main int
     Done when: <command and expected result>
     Out of scope: <what waits>
 
-Status is one of: todo, review, built (committed by `auto`, not yet approved), done.
+Status is one of: todo, review, built (committed by `go`, not yet approved), done.
 
 Slicing rules:
 - S1 is always a walking skeleton: the thinnest end-to-end path, with a formatter, a linter that enforces the limits in docs/CODE_STYLE.md, tests, and one `check` command that runs them all, CI, and a deployable build.

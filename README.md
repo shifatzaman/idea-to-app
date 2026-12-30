@@ -53,7 +53,7 @@ Then, inside Claude Code:
 
 | Command | What it does | Output |
 |---|---|---|
-| `/idea-to-app auto [idea] [slices]` | Runs the stages below in order and stops at checkpoints | All of the below |
+| `/idea-to-app go [idea] [slices]` | Runs the stages below in order and stops at checkpoints | All of the below |
 | `/idea-to-app spec <idea>` | Interviews you, then writes numbered, testable requirements | `docs/SPEC.md` |
 | `/idea-to-app spec <file>` | Imports a spec you already have and asks only about gaps | `docs/SPEC.md` |
 | `/idea-to-app plan` | Compares stacks, waits for your choice, designs the architecture and splits the work into slices | `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/CODE_STYLE.md`, `CLAUDE.md` |
@@ -142,13 +142,13 @@ A slice moves from `todo` to `review` to `done` in `docs/PLAN.md`. It becomes `d
 
 ## Automatic mode
 
-To avoid typing each command, use `auto`:
+To avoid typing each command, use `go`:
 
 ```text
-/idea-to-app auto a web app where small teams track shared expenses
-/idea-to-app auto ./spec.md
-/idea-to-app auto          resume from wherever the project is
-/idea-to-app auto 5        build up to 5 slices before the next checkpoint
+/idea-to-app go a web app where small teams track shared expenses
+/idea-to-app go ./spec.md
+/idea-to-app go          resume from wherever the project is
+/idea-to-app go 5        build up to 5 slices before the next checkpoint
 ```
 
 | Part | How it runs |
@@ -169,7 +169,7 @@ It works on its own branch and is instructed never to push, merge or deploy. To 
 Good to know:
 
 - Mistakes build on each other between checkpoints, so start with the default of 3 and raise it once you trust the results.
-- Your plan's usage limits still apply. The files keep the state, so run `auto` again to resume.
+- Your plan's usage limits still apply. The files keep the state, so run `go` again to resume.
 - `--quick` is ignored, because the review is the only check between slices.
 - Press `Esc` to stop at any time.
 
@@ -219,7 +219,7 @@ skills/idea-to-app/
 ├── templates/        code style and lint limits
 ├── SKILL.md          command routing and rules for every stage
 └── stages/
-    ├── auto.md       automatic mode and its stop rules
+    ├── go.md         automatic mode and its stop rules
     ├── spec.md       interview topics and spec structure
     ├── plan.md       stack choice, slicing rules, guardrails
     ├── design.md     UI planning with Impeccable

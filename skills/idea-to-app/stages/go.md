@@ -1,8 +1,8 @@
-# Stage: auto
+# Stage: go
 
 Goal: move through the stages without the user typing each command. Stop only where a person is needed. This stage overrides the one-stage-per-session rule and nothing else.
 
-Request form: `auto [idea or file] [number of slices]`. The number is how many slices to build before the next checkpoint: 3 by default, 8 at most. `--quick` is ignored here, because the independent review is the only check between slices. Say so if it was given.
+Request form: `go [idea or file] [number of slices]`. The number is how many slices to build before the next checkpoint: 3 by default, 8 at most. `--quick` is ignored here, because the independent review is the only check between slices. Say so if it was given.
 
 ## 1. Find the starting point
 
@@ -25,7 +25,7 @@ Before the first slice, state in at most 8 lines: which slices come next, the br
 
 ## 3. Slices: one subagent each, one at a time
 
-Never build two slices in parallel. Require a clean working tree. Work on one branch named `auto/<date>-<first-slice-id>`, created from the current approved work.
+Never build two slices in parallel. Require a clean working tree. Work on one branch named `go/<date>-<first-slice-id>`, created from the current approved work.
 
 For each slice:
 
@@ -55,7 +55,7 @@ Under 25 lines: a table with slice, commit and one-line result; how to try what 
 
 `built` means committed but not yet approved. When the user approves, set those slices to `done`, commit that change, and offer to continue or to open a pull request. If the user rejects one, fix it in a new commit before building anything that depends on it.
 
-At a checkpoint suggest `/clear` followed by `/idea-to-app auto`. It resumes from the files.
+At a checkpoint suggest `/clear` followed by `/idea-to-app go`. It resumes from the files.
 
 ## 4. Finish
 
