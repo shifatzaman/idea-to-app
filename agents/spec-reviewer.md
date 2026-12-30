@@ -12,6 +12,7 @@ Look for:
 - Acceptance criteria that two testers could judge differently, or that are missing.
 - Missing flows: empty and first-use states, errors, permissions, concurrent edits, deletion, account recovery.
 - Personal or sensitive data without rules for access, retention and deletion.
+- An interface with no Look and feel section, or one that leaves out themes, brand, devices or accessibility.
 - Quality targets with no number, or numbers that do not fit the stated budget or deadline.
 - Assumptions that are really decisions the user must make.
 - Scope that the first version does not need to meet its goals.

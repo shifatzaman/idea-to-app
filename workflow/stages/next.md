@@ -1,20 +1,19 @@
 # Stage: next
 
-Goal: exactly one slice, implemented, tested and ready for review.
+Goal: exactly one slice, implemented, reviewed, tested and open as a pull request for the user.
 
-1. Check `git status`. If only the planning files are uncommitted (docs/, CLAUDE.md, .claude/settings.json), offer to commit them first. For any other uncommitted change, stop and ask. If the folder is not a git repository, ask before running `git init`.
-2. In docs/PLAN.md find the slice named in the request, otherwise the first `todo` whose dependencies are `done`. If a slice is in `review` or `built`, ask about that one first. Read only that slice, the requirements it covers in docs/SPEC.md, the relevant part of docs/ARCHITECTURE.md, and docs/CODE_STYLE.md if it exists.
-3. State the approach in at most 8 lines: files to touch, tests to write, anything the plan got wrong. Wait for approval if the slice touches authentication, payments, data migration, deletion or a public interface, or if it departs from the plan. Otherwise continue.
-4. Work on a branch named `slice/<id>-<short-name>`, created from the default branch once earlier slices are merged.
+1. Follow sections 1 and 2 of pull-request.md (in the same folder as this file): first-time setup, then waiting work. If something is waiting, deal with that and do not start another slice.
+2. In docs/PLAN.md on the default branch, find the slice named in the request, otherwise the first `todo` whose dependencies are `done`. Read only that slice, the requirements it covers in docs/SPEC.md, the relevant part of docs/ARCHITECTURE.md, and docs/CODE_STYLE.md if it exists. If the slice has visible interface and docs/DESIGN_BRIEF.md is missing, stop and point to `/idea-to-app:design`.
+3. State the approach in at most 8 lines: files to touch, tests to write, anything the plan got wrong. Wait for approval if the slice touches authentication, payments, personal data, data migration, deletion or a public interface, or if it departs from the plan. Otherwise continue.
+4. Follow section 3 of pull-request.md. Name the branch `slice/<id>-<short-name>`.
 5. Write the tests from the acceptance criteria first and confirm they fail for the right reason. Then write the least code that makes them pass. Tooling and configuration need a check that runs, not an invented unit test.
-   For a slice marked `UI: yes`, also read the relevant part of docs/DESIGN_BRIEF.md, and use the impeccable skill for the interface work. Give it the slice as its scope: the slice's limits, docs/CODE_STYLE.md and the accepted requirements win over its suggestions. Build every state the brief lists for this screen, and check the result in a browser at phone and desktop widths. If the skill is missing, say so and continue from the brief.
+   For a slice marked `UI: yes`, also read docs/DESIGN_BRIEF.md. Take every color, font, size and spacing value from its tokens; never hard-code or invent one. Build every state the brief lists for this screen, and check the result in a browser at phone and desktop widths and in every theme. If the impeccable skill is available, use it for the interface work, with the slice as its scope and the brief as fixed: the slice's limits, docs/CODE_STYLE.md and the accepted requirements win over its suggestions.
 6. While working run only the affected tests. At the end run the full `check` command once and try the behaviour for real (request, CLI call or browser).
 7. If the same failure survives two attempts, stop and explain what you know. Never weaken, skip or delete a test to get a pass.
 8. If the slice outgrows about 300 changed lines, stop at a working point, split the remainder into a new slice in docs/PLAN.md and say so.
 9. Read your own diff as a newcomer would. Improve names until comments that say what the code does are unnecessary, and delete those comments. Remove dead code, debug output and anything outside the slice. Never raise a lint limit or disable a rule just to pass; tell the user about any exception.
-10. Set the slice to `review` and update the docs only where reality changed. Do not commit.
-11. Follow review.md (in the same folder as this file) with `idea-to-app:code-reviewer` and `idea-to-app:tester`. Give both the slice ID and the base branch, and the tester the check command. Add an automated test for every failure the tester finds, then run the full `check` command again if anything changed. If the slice is marked `UI review: yes`, also run the impeccable skill's `critique` command on the new screen once the other fixes are in, and handle its findings by the same rules instead of its closing offer. `--quick` skips this too.
+10. Update the docs only where reality changed, and set the slice to `done` in docs/PLAN.md on this branch. It becomes true on the default branch only when the user merges.
+11. Follow review.md (in the same folder as this file) with `idea-to-app:code-reviewer` and `idea-to-app:tester`. Give both the slice ID and the base branch, and the tester the check command. Add an automated test for every failure the tester finds. For `UI review: yes`, if the impeccable skill is available, also run its `critique` command on the new screen in the first round and handle its findings by the same rules instead of its closing offer. After fixing, run the full `check` command, then the second review round.
+12. Follow section 4 of pull-request.md.
 
-Report in under 20 lines, plus the review summary: what now works, how to try it, the check command with its real result, files worth a careful look, and any deviations or risks.
-
-When the user approves: set the status to `done`, commit with a message that names the slice, and offer to open a pull request. Do not push without being asked. Then suggest `/clear` and `/idea-to-app:next`.
+Report in under 15 lines: the pull request link, what now works, how to try it, the check command with its real result, the review summary, and where to look first. Say that the next slice starts after the merge, with `/clear` and `/idea-to-app:next`.

@@ -1,8 +1,10 @@
 # idea-to-app
 
-A [Claude Code](https://code.claude.com/docs) skill that takes a software project from idea to deployment plan in small, reviewable steps. It works with any language or stack.
+A [Claude Code](https://code.claude.com/docs) plugin that takes a software project from idea to deployment plan in small, reviewable steps. It works with any language or stack.
 
 The project's state lives in files, not in the chat. Each stage runs in a fresh session and reads only what it needs, which keeps token use low and gives you a clear point to review each step.
+
+Every code change passes two gates: an independent reviewer first, then you, on a pull request. Claude is told never to merge.
 
 ## Install
 
@@ -28,6 +30,10 @@ Start a new session, type `/idea-to-app:` and pick a command. This needs Claude 
 
 To update automatically, open `/plugin`, go to **Marketplaces**, and turn on auto-update for `idea-to-app`.
 
+### Updating a project started with an earlier version
+
+Run `/idea-to-app:go` or `/idea-to-app:next` as usual. It first takes any finished but unmerged slices through a review and a pull request, offers to add the pull request rule to `CLAUDE.md`, and points you to `design` if the look was never agreed.
+
 ### If you used the old install.sh
 
 The commands changed from `/idea-to-app go` to `/idea-to-app:go`. So that you do not have both, delete the folder `~/.claude/skills/idea-to-app` and the files in `~/.claude/agents/` whose names start with `idea-to-app-`.
@@ -49,10 +55,10 @@ Then, inside Claude Code:
     choose a stack, review docs/ARCHITECTURE.md and docs/PLAN.md
 /clear
 /idea-to-app:design
-    optional, for apps with a user interface
+    for apps with a user interface: choose colors, themes and type from previews
 /clear
 /idea-to-app:next
-    review the diff, then say "approved, commit it"
+    review and merge the pull request
 /clear
 /idea-to-app:next
     ...repeat until every slice is done
@@ -65,16 +71,17 @@ Then, inside Claude Code:
 
 | Command | What it does | Output |
 |---|---|---|
-| `/idea-to-app:go [idea] [slices]` | Runs the stages below in order and stops at checkpoints | All of the below |
+| `/idea-to-app:go [idea]` | Runs the stages below in order and waits for you at every approval and pull request | All of the below |
 | `/idea-to-app:spec <idea>` | Interviews you, then writes numbered, testable requirements | `docs/SPEC.md` |
 | `/idea-to-app:spec <file>` | Imports a spec you already have and asks only about gaps | `docs/SPEC.md` |
 | `/idea-to-app:plan` | Compares stacks, waits for your choice, designs the architecture and splits the work into slices | `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/CODE_STYLE.md`, `CLAUDE.md` |
-| `/idea-to-app:design` | Optional, for apps with a user interface. Plans the look and main screens with Impeccable | `PRODUCT.md`, `docs/DESIGN_BRIEF.md` |
-| `/idea-to-app:next [slice-id]` | Builds one slice, has it reviewed and tested, then stops before committing | A branch with changes to review |
+| `/idea-to-app:design` | For apps with a user interface. Agrees colors, themes, type and key screens with you, using previews | `docs/DESIGN_BRIEF.md`, `docs/design/options.html` |
+| `/idea-to-app:next [slice-id]` | Builds one slice, has it reviewed and tested, then opens a pull request | A pull request |
+| `/idea-to-app:fix <change>` | Makes one small change, or handles your pull request feedback, with the same review | A pull request |
 | `/idea-to-app:deploy` | Writes the deployment runbook. It does not deploy | `docs/DEPLOY.md` |
 | `/idea-to-app:status` | Shows what is done and what comes next | Nothing changes |
 
-Claude never starts this skill by itself. It runs only when you type the command.
+Claude never starts these commands by itself. They run only when you type them.
 
 ## Roles
 
@@ -84,54 +91,59 @@ After each stage, a separate subagent reviews the work. It starts with a clean c
 |---|---|---|---|
 | `spec` | Spec reviewer | Gaps, contradictions, requirements nobody can test | Same as your session |
 | `plan` | Architecture reviewer | Where the design breaks, the first bottleneck at expected and 10x load, failures, security, over-engineering | Same as your session |
-| `next` | Code reviewer | Bugs, security, mismatch with the spec, weak tests, unclear code | Same as your session |
-| `next` | Tester | Runs the software, checks each acceptance criterion and tries to break it | Sonnet |
+| `next`, `fix` | Code reviewer | Bugs, security, mismatch with the spec or design, weak tests, unclear code | Same as your session |
+| `next`, `fix` | Tester | Runs the software, checks each acceptance criterion and tries to break it | Sonnet |
 | `deploy` | Deployment reviewer | Steps that do not work, unsafe migrations, weak rollback, missing alerts | Same as your session |
 
 How it works:
 
 1. The reviewer reports up to 7 findings, each with a concrete failure and a fix.
 2. The main session checks each one, fixes the valid ones, and explains any it rejects.
-3. Serious fixes are checked once more, with two rounds at most.
+3. The fixes are reviewed too, with two rounds at most. For code, anything found after that is listed in the pull request instead of being changed unreviewed.
 4. You get a short summary and make the final decision.
 
 The reviewers have no file-editing tools. The code reviewer, tester and deployment reviewer can run shell commands, and are instructed not to change your project.
 
-Reviews use extra tokens. Add `--quick` to skip them for simple work, for example `/idea-to-app:next --quick`. You can also call a role directly: "use the idea-to-app:architecture-reviewer subagent to review docs/ARCHITECTURE.md".
+Reviews use extra tokens. Add `--quick` to `spec`, `plan` or `deploy` to skip the review of that document. Code is always reviewed. You can also call a role directly: "use the idea-to-app:architecture-reviewer subagent to review docs/ARCHITECTURE.md".
 
 To change a role's model or focus, see [Customise](#customise).
 
-## UI design with Impeccable
+## UI design
 
-For products with a user interface, the optional `design` stage uses [Impeccable](https://github.com/pbakaus/impeccable), a separate open-source design skill (Apache 2.0). It is not bundled here. Install it once in each project, from the project root:
+If people will see an interface, the look is agreed before any of it is built:
+
+1. **`spec`** asks about the feel you want, brand colors, light and dark themes, devices, products you like the look of, and accessibility.
+2. **`design`** goes into detail, then shows 2 or 3 directions side by side in `docs/design/options.html`. Open it in a browser and pick, mix or reject.
+3. **`docs/DESIGN_BRIEF.md`** records your choice: exact colors for each theme, fonts, spacing, shared components and the key screens.
+4. **`next`** takes every value from that file, and the code reviewer checks that it did. `next` will not build an interface before the brief exists.
+
+To change the look later, for example `/idea-to-app:fix make the primary color teal`, the shared value and the brief are updated together.
+
+### Better results with Impeccable
+
+[Impeccable](https://github.com/pbakaus/impeccable) is a separate, optional open-source design skill (Apache 2.0). If it is installed, this workflow uses it for design guidance, building screens, a scored review of key screens, and an automatic check for common design problems. Install it from your project root, then start a new session:
 
 ```bash
 npx impeccable install
 ```
 
-Start a new Claude Code session, then run this after `plan`:
-
-```text
-/idea-to-app:design
-```
-
-| Step | What happens |
-|---|---|
-| `design` | Creates `PRODUCT.md` from your spec, plans the most important screen with you, and marks the UI slices in the plan. Writes no code |
-| First UI slice | Builds that screen, records the visual system in `DESIGN.md`, and adds Impeccable's detector to `check` |
-| Every UI slice | Built with Impeccable from the approved brief, including empty, loading and error states |
-| Key screens | Also get Impeccable's `critique`, a scored design review |
-
-Between slices you can use its commands directly, for example `/impeccable polish the settings page` or `/impeccable live` to try variants in the browser. Keep those changes in their own commit.
-
-Good to know:
-
-- The installer can add a hook that checks UI files as they are edited. Use `npx impeccable install --no-hooks` to leave it out.
+- The installer can add a hook that checks UI files as they are edited. Use `--no-hooks` to leave it out.
 - It may ask whether to share usage data. That choice is yours.
-- Some detector rules are matters of taste, such as avoiding very common fonts. If your brand uses one, ignore that rule and note the reason.
-- `critique` starts extra subagents and uses more tokens, so it runs only on key screens. `--quick` skips it.
+- Some of its rules are matters of taste, such as avoiding very common fonts. If your brand uses one, ignore that rule and note the reason.
 
-Without Impeccable, `design` can still write a plain brief.
+## Reviews and pull requests
+
+Every code change follows the same path, including small fixes and changes made after your feedback:
+
+1. Claude works on a new branch and runs the checks.
+2. The code reviewer reviews it. The tester tests it when behaviour changes.
+3. Claude opens a pull request with what changed, how to try it, the real check result and the review verdicts.
+4. You review it on GitHub. Comment there or in the chat, then run `/idea-to-app:fix address the feedback on PR 12`, or simply say so during `go`.
+5. You merge. Only then does the next slice start.
+
+The first time, Claude helps you set up the repository and asks before creating or pushing anything. This needs a GitHub account and the [GitHub CLI](https://cli.github.com), signed in with `gh auth login`. Without a remote, you get the same review on a local branch instead.
+
+The plan stage adds this rule to your project's `CLAUDE.md`, so it also covers changes you ask for without using a command. That is an instruction, not a lock. For a firm guarantee, turn on branch protection for your main branch on GitHub and require a pull request.
 
 ## Code style
 
@@ -147,10 +159,11 @@ Edit `docs/CODE_STYLE.md` to change one project, or `workflow/templates/` to cha
 
 - **Spec:** Is anything missing? Are the non-goals right? Could you test every requirement? Mistakes here are the most expensive ones.
 - **Plan:** Is this the simplest design that works? Does every slice deliver something you can see working?
-- **Slice:** Read the tests first, then the code. Check that the report shows a real command and result.
+- **Design:** Open `docs/design/options.html`. Could you use it every day? Does it work in each theme and on a phone?
+- **Pull request:** Read the tests first, then the code. Check that the description shows a real command and result, and read the findings that were rejected.
 - **Deployment plan:** Look for `UNVERIFIED` markers, then rehearse the release and the rollback in a non-production environment.
 
-A slice moves from `todo` to `review` to `done` in `docs/PLAN.md`. It becomes `done` only when you approve it. In automatic mode, a finished slice is `built` until then.
+A slice is `todo` or `done` in `docs/PLAN.md`. The pull request that delivers it makes that change, so a slice becomes `done` on your main branch only when you merge.
 
 ## Automatic mode
 
@@ -160,32 +173,18 @@ To avoid typing each command, use `go`:
 /idea-to-app:go a web app where small teams track shared expenses
 /idea-to-app:go ./spec.md
 /idea-to-app:go          resume from wherever the project is
-/idea-to-app:go 5        build up to 5 slices before the next checkpoint
 ```
 
 | Part | How it runs |
 |---|---|
 | Spec, plan, design | In your conversation. You answer questions and approve each one, then the next starts by itself |
-| Slices | One after another without you, each in its own subagent with a clean context, reviewed, tested and committed separately |
-| Checkpoint | Every 3 slices by default (8 at most). You review the commits and say whether to continue |
+| Slices | One at a time, each in its own subagent with a clean context, then reviewed, tested and opened as a pull request |
+| Your review | It stops at every pull request. Say "merged" to continue, or give feedback |
 | Deployment plan | Written at the end. Nothing is deployed |
 
-It stops early and asks you when:
+It also stops to ask before building anything that involves sign-in, payments, personal data, migrations, deletion, a public interface, credentials or a deployment, and when checks fail or a serious finding is still open.
 
-- a slice involves sign-in, payments, personal data, migrations, deletion, a public interface, credentials or any deployment
-- it needs a decision, or finds that the spec or architecture is wrong
-- the checks fail, or a serious review finding is still open
-
-It works on its own branch and is instructed never to push, merge or deploy. To enforce that, accept the guardrails offered in the plan stage and keep Claude Code in a permission mode you are comfortable with.
-
-Good to know:
-
-- Mistakes build on each other between checkpoints, so start with the default of 3 and raise it once you trust the results.
-- Your plan's usage limits still apply. The files keep the state, so run `go` again to resume.
-- `--quick` is ignored, because the review is the only check between slices.
-- Press `Esc` to stop at any time.
-
-Use the separate commands when you want to review each slice before the next one starts.
+It pushes branches and opens pull requests, and is instructed never to merge or deploy. Press `Esc` to stop at any time, and run `go` again to resume.
 
 ## Already have a spec?
 
@@ -210,7 +209,7 @@ If your spec already has numbered requirements with acceptance criteria, you can
 
 Run `/idea-to-app:spec <feature>` in the existing repository. The plan stage keeps the current stack and patterns unless the spec makes that impossible. If `docs/SPEC.md` already exists, new requirements are added to it.
 
-For small fixes, skip this workflow and ask Claude directly.
+For small changes, use `/idea-to-app:fix`. It skips the planning, but not the review or the pull request.
 
 ## Keeping token use low
 
@@ -252,5 +251,6 @@ Useful first changes are your preferred stack and cloud provider in `workflow/st
 
 - **A reviewer is not found:** open `/plugin` and check that `idea-to-app` is enabled, then start a new session.
 - **The commands do not appear:** run `claude plugin list` to check that it is installed and enabled, then start a new session.
-- **`next` stops because of uncommitted changes:** commit or stash them. It does this to keep each slice's diff clean.
+- **`next` stops because of uncommitted changes:** move them to their own branch or stash them. Do not commit them to your main branch, because they would skip the review.
+- **`next` says a pull request is open:** merge it or give feedback first. Slices are built one at a time so that nothing depends on unapproved code.
 - **A slice is too big:** ask Claude to split it in `docs/PLAN.md` before building it.
