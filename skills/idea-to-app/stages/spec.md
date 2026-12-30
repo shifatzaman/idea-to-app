@@ -7,7 +7,8 @@ Goal: docs/SPEC.md, clear enough that someone who missed this conversation could
 3. Challenge scope. Suggest what to leave out of the first version.
 4. Write docs/SPEC.md with the structure below, at most about 150 lines.
 5. Re-read it for contradictions, vague words ("fast", "secure", "easy") and requirements nobody could test. Fix them or list them as open questions.
-6. Stop and ask the user to review it.
+6. Follow review.md (in the same folder as this file) with `idea-to-app-spec-reviewer`.
+7. Stop and ask the user to review the spec, starting with the decisions only they can make.
 
 If docs/SPEC.md exists, extend it: continue the ID numbering and never renumber.
 

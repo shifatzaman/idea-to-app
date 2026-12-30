@@ -14,11 +14,11 @@ cd idea-to-app
 ./install.sh
 ```
 
-This copies the skill to `~/.claude/skills/idea-to-app`, so it is available in all your projects. To update, run `git pull && ./install.sh`. If your installed copy has local changes, the script backs it up first.
+This copies the skill to `~/.claude/skills/idea-to-app` and the reviewer roles to `~/.claude/agents/`, so they are available in all your projects. To update, run `git pull && ./install.sh`. If an installed file differs, the script backs it up first.
 
-To share it with a team through one repository instead, copy `skills/idea-to-app` into that repository's `.claude/skills/` folder and commit it.
+To share it with a team through one repository instead, copy `skills/idea-to-app` into that repository's `.claude/skills/` folder and the files in `agents/` into its `.claude/agents/` folder, then commit them.
 
-To uninstall, delete `~/.claude/skills/idea-to-app`.
+To uninstall, delete `~/.claude/skills/idea-to-app` and `~/.claude/agents/idea-to-app-*.md`.
 
 ## Quick start
 
@@ -52,17 +52,42 @@ Then, inside Claude Code:
 |---|---|---|
 | `/idea-to-app spec <idea>` | Interviews you, then writes numbered, testable requirements | `docs/SPEC.md` |
 | `/idea-to-app plan` | Compares stacks, waits for your choice, designs the architecture and splits the work into slices | `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `CLAUDE.md` |
-| `/idea-to-app next [slice-id]` | Builds and tests one slice, then stops before committing | A branch with changes to review |
+| `/idea-to-app next [slice-id]` | Builds one slice, has it reviewed and tested, then stops before committing | A branch with changes to review |
 | `/idea-to-app deploy` | Writes the deployment runbook. It does not deploy | `docs/DEPLOY.md` |
 | `/idea-to-app status` | Shows what is done and what comes next | Nothing changes |
 
 Claude never starts this skill by itself. It runs only when you type the command.
 
+## Roles
+
+After each stage, a separate subagent reviews the work. It starts with a clean context and does not see the author's reasoning.
+
+| Stage | Role | What it looks for | Model |
+|---|---|---|---|
+| `spec` | Spec reviewer | Gaps, contradictions, requirements nobody can test | Same as your session |
+| `plan` | Architecture reviewer | Where the design breaks, the first bottleneck at expected and 10x load, failures, security, over-engineering | Same as your session |
+| `next` | Code reviewer | Bugs, security, mismatch with the spec, weak tests | Same as your session |
+| `next` | Tester | Runs the software, checks each acceptance criterion and tries to break it | Sonnet |
+| `deploy` | Deployment reviewer | Steps that do not work, unsafe migrations, weak rollback, missing alerts | Same as your session |
+
+How it works:
+
+1. The reviewer reports up to 7 findings, each with a concrete failure and a fix.
+2. The main session checks each one, fixes the valid ones, and explains any it rejects.
+3. Serious fixes are checked once more, with two rounds at most.
+4. You get a short summary and make the final decision.
+
+The reviewers have no file-editing tools. The code reviewer, tester and deployment reviewer can run shell commands, and are instructed not to change your project.
+
+Reviews use extra tokens. Add `--quick` to skip them for simple work, for example `/idea-to-app next --quick`. You can also call a role directly: "use the idea-to-app-architecture-reviewer subagent to review docs/ARCHITECTURE.md".
+
+To change a role's model or focus, edit its file in `agents/` and run `./install.sh` again.
+
 ## What to review at each stage
 
 - **Spec:** Is anything missing? Are the non-goals right? Could you test every requirement? Mistakes here are the most expensive ones.
 - **Plan:** Is this the simplest design that works? Does every slice deliver something you can see working?
-- **Slice:** Read the tests first, then the code. Check that the report shows a real command and result. For risky slices, also run `/code-review`.
+- **Slice:** Read the tests first, then the code. Check that the report shows a real command and result.
 - **Deployment plan:** Look for `UNVERIFIED` markers, then rehearse the release and the rollback in a non-production environment.
 
 A slice moves from `todo` to `review` to `done` in `docs/PLAN.md`. It becomes `done` only when you approve it.
@@ -87,19 +112,22 @@ For small fixes, skip this workflow and ask Claude directly.
 The skill is plain Markdown:
 
 ```text
+agents/               one file per reviewer role
 skills/idea-to-app/
 ├── SKILL.md          command routing and rules for every stage
 └── stages/
     ├── spec.md       interview topics and spec structure
     ├── plan.md       stack choice, slicing rules, guardrails
     ├── next.md       build, test and review loop
-    └── deploy.md     runbook contents
+    ├── deploy.md     runbook contents
+    └── review.md     how findings are handled
 ```
 
 Useful first changes are your preferred stack and cloud provider in `plan.md`, and your testing or commit conventions in `next.md`. Edit the files here and run `./install.sh` again.
 
 ## Troubleshooting
 
+- **A reviewer is not found:** run `./install.sh` again, then start a new session.
 - **The command does not appear:** check that `~/.claude/skills/idea-to-app/SKILL.md` exists, then start a new session.
 - **`next` stops because of uncommitted changes:** commit or stash them. It does this to keep each slice's diff clean.
 - **A slice is too big:** ask Claude to split it in `docs/PLAN.md` before building it.

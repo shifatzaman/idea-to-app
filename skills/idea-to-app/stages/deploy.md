@@ -19,4 +19,6 @@ Cover, at a length that suits the project:
 
 Check every command and path against the repo. Then list the gaps between this runbook and what exists (for example, no health endpoint) and offer to add them to docs/PLAN.md as slices.
 
+Follow review.md (in the same folder as this file) with `idea-to-app-deploy-reviewer`.
+
 Finish by recommending a rehearsal, including the rollback, in a non-production environment. Deploy only on a separate, explicit request that names the environment.

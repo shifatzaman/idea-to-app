@@ -12,7 +12,8 @@ Goal: exactly one slice, implemented, tested and ready for review.
 8. If the slice outgrows about 300 changed lines, stop at a working point, split the remainder into a new slice in docs/PLAN.md and say so.
 9. Read your own diff. Remove dead code, debug output and anything outside the slice.
 10. Set the slice to `review` and update the docs only where reality changed. Do not commit.
+11. Follow review.md (in the same folder as this file) with `idea-to-app-code-reviewer` and `idea-to-app-tester`. Give both the slice ID and the base branch, and the tester the check command. Add an automated test for every failure the tester finds, then run the full `check` command again if anything changed.
 
-Report in under 20 lines: what now works, how to try it, the check command with its real result, files worth a careful look, and any deviations or risks. Suggest `/code-review` for risky slices.
+Report in under 20 lines, plus the review summary: what now works, how to try it, the check command with its real result, files worth a careful look, and any deviations or risks.
 
 When the user approves: set the status to `done`, commit with a message that names the slice, and offer to open a pull request. Do not push without being asked. Then suggest `/clear` and `/idea-to-app next`.

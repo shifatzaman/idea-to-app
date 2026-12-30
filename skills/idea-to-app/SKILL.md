@@ -1,7 +1,7 @@
 ---
 name: idea-to-app
 description: Take a software project from idea to deployment in stages - spec, plan, one reviewable slice at a time, deployment plan. Use for new projects or sizeable features.
-argument-hint: "spec <idea> | plan | next [slice-id] | deploy | status"
+argument-hint: "spec <idea> | plan | next [slice-id] | deploy | status   (add --quick to skip review)"
 disable-model-invocation: true
 allowed-tools: Read(~/.claude/skills/idea-to-app/**)
 ---
@@ -18,6 +18,8 @@ The first word of the request is the stage. Read only that stage's file, then fo
 - `status` or empty: read only the slice table in docs/PLAN.md if it exists. Report done, in review and next slices, and which command to run, in under 10 lines. Change nothing.
 
 If the first word is none of these, treat the whole request as an idea and use `spec`.
+
+An added `--quick` skips the independent review in that stage.
 
 ## Rules for every stage
 
