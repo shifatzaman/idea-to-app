@@ -21,4 +21,6 @@ Check every command and path against the repo. Then list the gaps between this r
 
 Follow review.md (in the same folder as this file) with `idea-to-app:deploy-reviewer`.
 
+If code already exists on the default branch, deliver this document through pull-request.md. No code review is needed for a document-only change.
+
 Finish by recommending a rehearsal, including the rollback, in a non-production environment. Deploy only on a separate, explicit request that names the environment.

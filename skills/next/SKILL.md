@@ -1,7 +1,7 @@
 ---
 name: next
-description: Build, review and test one slice, then stop for approval.
-argument-hint: "[slice-id] [--quick]"
+description: Build, review and test one slice, then open a pull request.
+argument-hint: "[slice-id]"
 disable-model-invocation: true
 allowed-tools: Read(~/.claude/plugins/**)
 ---

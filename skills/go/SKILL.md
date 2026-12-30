@@ -1,7 +1,7 @@
 ---
 name: go
-description: Run the whole workflow in order, stopping for approvals and at checkpoints.
-argument-hint: "[idea or file] [number of slices]"
+description: Run the whole workflow in order, stopping for approvals and at every pull request.
+argument-hint: "[idea or file]"
 disable-model-invocation: true
 allowed-tools: Read(~/.claude/plugins/**)
 ---

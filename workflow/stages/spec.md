@@ -5,7 +5,7 @@ Goal: docs/SPEC.md, clear enough that someone who missed this conversation could
 If the request names an existing file, or docs/SPEC.md exists but does not follow the structure below, follow "Importing an existing spec" first.
 
 1. If the repo already has code, look at its README, manifest and top-level layout so that questions fit what exists.
-2. Interview the user with multiple-choice questions, up to 4 per round and normally 2 or 3 rounds. Ask only what changes what gets built. Cover: users and the problem, must-have flows, explicit non-goals, data and its sensitivity, integrations, scale and performance, sign-in and permissions, failure cases, budget, deadline, hosting or stack constraints, and what done means.
+2. Interview the user with multiple-choice questions, up to 4 per round and normally 2 or 3 rounds. Ask only what changes what gets built. Cover: users and the problem, must-have flows, explicit non-goals, data and its sensitivity, integrations, scale and performance, sign-in and permissions, failure cases, budget, deadline, hosting or stack constraints, and what done means. If people will see an interface, also ask in one round of its own: which kind (web, mobile, desktop or command line) and which devices, existing brand colors, logo or fonts, light or dark theme or both, the feel they want, products whose look they like or dislike, and accessibility needs. Record the answers under Look and feel. The `design` stage works out the details, so do not settle exact colors here.
 3. Challenge scope. Suggest what to leave out of the first version.
 4. Write docs/SPEC.md with the structure below, at most about 150 lines.
 5. Re-read it for contradictions, vague words ("fast", "secure", "easy") and requirements nobody could test. Fix them or list them as open questions.
@@ -40,6 +40,7 @@ The source may be any readable file, such as Markdown, text or PDF. If the named
     Edge cases: ...
     ## Quality requirements
     Q1 <performance, security, availability, accessibility: with a number or a pass/fail test>
+    ## Look and feel (only if there is an interface)
     ## Constraints
     ## Assumptions
     ## Open questions

@@ -1,7 +1,7 @@
 ---
 name: design
-description: Plan the user interface with Impeccable. Optional.
-argument-hint: "[screen]"
+description: Choose colors, themes, type and key screens from previews. For products with a user interface.
+argument-hint: "[screen or preferences]"
 disable-model-invocation: true
 allowed-tools: Read(~/.claude/plugins/**)
 ---
