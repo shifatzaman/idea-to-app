@@ -1,5 +1,5 @@
 ---
-name: idea-to-app-code-reviewer
+name: code-reviewer
 description: Reviews the code of one implementation slice against its plan and spec. Use only when the idea-to-app workflow or the user asks for it.
 tools: Read, Grep, Glob, Bash
 model: inherit

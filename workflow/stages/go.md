@@ -2,7 +2,7 @@
 
 Goal: move through the stages without the user typing each command. Stop only where a person is needed. This stage overrides the one-stage-per-session rule and nothing else.
 
-Request form: `go [idea or file] [number of slices]`. The number is how many slices to build before the next checkpoint: 3 by default, 8 at most. `--quick` is ignored here, because the independent review is the only check between slices. Say so if it was given.
+Request form: `[idea or file] [number of slices]`. The number is how many slices to build before the next checkpoint: 3 by default, 8 at most. `--quick` is ignored here, because the independent review is the only check between slices. Say so if it was given.
 
 ## 1. Find the starting point
 
@@ -31,7 +31,7 @@ For each slice:
 
 1. Pick the first `todo` whose dependencies are `built` or `done`.
 2. If it needs a person, stop first. That means: authentication, payments, personal data, data migration, deletion, a public interface, a paid service, a new account or credential, or anything that deploys or reaches a non-local environment. Show the intended approach in a few lines and ask. The user does deployments and enters credentials.
-3. Start a general-purpose subagent. Give it the full path of next.md and review.md, the slice ID, the branch, any decision the user made about this slice, and these changes to next.md:
+3. Start a general-purpose subagent. Give it the full path of next.md, review.md (both in this folder) and ../rules.md, the slice ID, the branch, any decision the user made about this slice, and these changes to next.md:
    - Stay on the given branch.
    - Do not wait for approval. If you need a decision, stop without guessing and return the question with your recommendation.
    - When the check command passes and no blocker or major is open, set the slice to `built` and commit it as a single commit that names the slice. Otherwise leave the slice as `review`, do not commit, and report why.
@@ -55,7 +55,7 @@ Under 25 lines: a table with slice, commit and one-line result; how to try what 
 
 `built` means committed but not yet approved. When the user approves, set those slices to `done`, commit that change, and offer to continue or to open a pull request. If the user rejects one, fix it in a new commit before building anything that depends on it.
 
-At a checkpoint suggest `/clear` followed by `/idea-to-app go`. It resumes from the files.
+At a checkpoint suggest `/clear` followed by `/idea-to-app:go`. It resumes from the files.
 
 ## 4. Finish
 

@@ -3,7 +3,7 @@
 Used by the other stages. The calling stage names the reviewers.
 
 1. Skip this if the request contains `--quick`, and say in your report that it was skipped. If the work touches authentication, payments, personal data, migration or deletion, ask before skipping.
-2. Start each named subagent, in parallel if there are two. Pass only facts it needs: file paths, slice ID, base branch, check command. Do not pass your reasoning or say that the work is good. If the subagent type is missing, tell the user to run install.sh again and offer to continue without review; do not play the role yourself.
+2. Start each named subagent, in parallel if there are two. Pass only facts it needs: file paths, slice ID, base branch, check command. Do not pass your reasoning or say that the work is good. If the subagent type is missing, tell the user to check `/plugin` and offer to continue without review; do not play the role yourself.
 3. Wait for every report before going on. Do not change project files meanwhile.
 4. Check each finding against the files. Reviewers can be wrong.
    - Correct, and the fix is clear and in scope: fix it.

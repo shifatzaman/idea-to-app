@@ -1,5 +1,5 @@
 ---
-name: idea-to-app-spec-reviewer
+name: spec-reviewer
 description: Reviews docs/SPEC.md for gaps, contradictions and untestable requirements. Use only when the idea-to-app workflow or the user asks for it.
 tools: Read, Grep, Glob
 model: inherit

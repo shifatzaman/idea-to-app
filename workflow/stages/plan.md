@@ -2,7 +2,7 @@
 
 Goal: docs/ARCHITECTURE.md, docs/PLAN.md, docs/CODE_STYLE.md and a short CLAUDE.md. Write no application code.
 
-Read docs/SPEC.md. If it is missing, stop and point to the `spec` stage. If it has no requirement IDs or acceptance criteria, stop and suggest `/idea-to-app spec docs/SPEC.md`, because slices and tests depend on them. If an open question affects the architecture, ask it first.
+Read docs/SPEC.md. If it is missing, stop and point to the `spec` stage. If it has no requirement IDs or acceptance criteria, stop and suggest `/idea-to-app:spec docs/SPEC.md`, because slices and tests depend on them. If an open question affects the architecture, ask it first.
 
 ## 1. Choose the architecture and stack
 
@@ -60,6 +60,6 @@ Show this for .claude/settings.json and add it only if the user agrees, merging 
 
 ## 7. Independent review
 
-Follow review.md (in the same folder as this file) with `idea-to-app-architecture-reviewer`. If a finding would change the chosen stack or hosting, ask the user before changing it. Record accepted trade-offs and scaling limits in the decision log, each with the signal that says it is time to act.
+Follow review.md (in the same folder as this file) with `idea-to-app:architecture-reviewer`. If a finding would change the chosen stack or hosting, ask the user before changing it. Record accepted trade-offs and scaling limits in the decision log, each with the signal that says it is time to act.
 
-Stop and ask the user to review the plan. If the product has a user interface, give `/idea-to-app design` as the next command, and say that it is optional and can also run after S1 and S2.
+Stop and ask the user to review the plan. If the product has a user interface, give `/idea-to-app:design` as the next command, and say that it is optional and can also run after S1 and S2.

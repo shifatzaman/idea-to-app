@@ -1,0 +1,8 @@
+{
+  "name": "idea-to-app",
+  "description": "Take a software project from idea to deployment plan: spec, architecture, small reviewed slices, runbook.",
+  "author": { "name": "shifatzaman", "url": "https://github.com/shifatzaman" },
+  "homepage": "https://github.com/shifatzaman/idea-to-app",
+  "repository": "https://github.com/shifatzaman/idea-to-app",
+  "keywords": ["planning", "spec", "architecture", "code-review", "testing", "workflow"]
+}
