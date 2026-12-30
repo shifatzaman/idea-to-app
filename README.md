@@ -36,6 +36,9 @@ Then, inside Claude Code:
 /idea-to-app plan
     choose a stack, review docs/ARCHITECTURE.md and docs/PLAN.md
 /clear
+/idea-to-app design
+    optional, for apps with a user interface
+/clear
 /idea-to-app next
     review the diff, then say "approved, commit it"
 /clear
@@ -53,6 +56,7 @@ Then, inside Claude Code:
 | `/idea-to-app spec <idea>` | Interviews you, then writes numbered, testable requirements | `docs/SPEC.md` |
 | `/idea-to-app spec <file>` | Imports a spec you already have and asks only about gaps | `docs/SPEC.md` |
 | `/idea-to-app plan` | Compares stacks, waits for your choice, designs the architecture and splits the work into slices | `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/CODE_STYLE.md`, `CLAUDE.md` |
+| `/idea-to-app design` | Optional, for apps with a user interface. Plans the look and main screens with Impeccable | `PRODUCT.md`, `docs/DESIGN_BRIEF.md` |
 | `/idea-to-app next [slice-id]` | Builds one slice, has it reviewed and tested, then stops before committing | A branch with changes to review |
 | `/idea-to-app deploy` | Writes the deployment runbook. It does not deploy | `docs/DEPLOY.md` |
 | `/idea-to-app status` | Shows what is done and what comes next | Nothing changes |
@@ -83,6 +87,38 @@ The reviewers have no file-editing tools. The code reviewer, tester and deployme
 Reviews use extra tokens. Add `--quick` to skip them for simple work, for example `/idea-to-app next --quick`. You can also call a role directly: "use the idea-to-app-architecture-reviewer subagent to review docs/ARCHITECTURE.md".
 
 To change a role's model or focus, edit its file in `agents/` and run `./install.sh` again.
+
+## UI design with Impeccable
+
+For products with a user interface, the optional `design` stage uses [Impeccable](https://github.com/pbakaus/impeccable), a separate open-source design skill (Apache 2.0). It is not bundled here. Install it once in each project, from the project root:
+
+```bash
+npx impeccable install
+```
+
+Start a new Claude Code session, then run this after `plan`:
+
+```text
+/idea-to-app design
+```
+
+| Step | What happens |
+|---|---|
+| `design` | Creates `PRODUCT.md` from your spec, plans the most important screen with you, and marks the UI slices in the plan. Writes no code |
+| First UI slice | Builds that screen, records the visual system in `DESIGN.md`, and adds Impeccable's detector to `check` |
+| Every UI slice | Built with Impeccable from the approved brief, including empty, loading and error states |
+| Key screens | Also get Impeccable's `critique`, a scored design review |
+
+Between slices you can use its commands directly, for example `/impeccable polish the settings page` or `/impeccable live` to try variants in the browser. Keep those changes in their own commit.
+
+Good to know:
+
+- The installer can add a hook that checks UI files as they are edited. Use `npx impeccable install --no-hooks` to leave it out.
+- It may ask whether to share usage data. That choice is yours.
+- Some detector rules are matters of taste, such as avoiding very common fonts. If your brand uses one, ignore that rule and note the reason.
+- `critique` starts extra subagents and uses more tokens, so it runs only on key screens. `--quick` skips it.
+
+Without Impeccable, `design` can still write a plain brief.
 
 ## Code style
 
@@ -149,6 +185,7 @@ skills/idea-to-app/
 └── stages/
     ├── spec.md       interview topics and spec structure
     ├── plan.md       stack choice, slicing rules, guardrails
+    ├── design.md     UI planning with Impeccable
     ├── next.md       build, test and review loop
     ├── deploy.md     runbook contents
     └── review.md     how findings are handled
