@@ -51,7 +51,7 @@ Then, inside Claude Code:
 | Command | What it does | Output |
 |---|---|---|
 | `/idea-to-app spec <idea>` | Interviews you, then writes numbered, testable requirements | `docs/SPEC.md` |
-| `/idea-to-app plan` | Compares stacks, waits for your choice, designs the architecture and splits the work into slices | `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `CLAUDE.md` |
+| `/idea-to-app plan` | Compares stacks, waits for your choice, designs the architecture and splits the work into slices | `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/CODE_STYLE.md`, `CLAUDE.md` |
 | `/idea-to-app next [slice-id]` | Builds one slice, has it reviewed and tested, then stops before committing | A branch with changes to review |
 | `/idea-to-app deploy` | Writes the deployment runbook. It does not deploy | `docs/DEPLOY.md` |
 | `/idea-to-app status` | Shows what is done and what comes next | Nothing changes |
@@ -66,7 +66,7 @@ After each stage, a separate subagent reviews the work. It starts with a clean c
 |---|---|---|---|
 | `spec` | Spec reviewer | Gaps, contradictions, requirements nobody can test | Same as your session |
 | `plan` | Architecture reviewer | Where the design breaks, the first bottleneck at expected and 10x load, failures, security, over-engineering | Same as your session |
-| `next` | Code reviewer | Bugs, security, mismatch with the spec, weak tests | Same as your session |
+| `next` | Code reviewer | Bugs, security, mismatch with the spec, weak tests, unclear code | Same as your session |
 | `next` | Tester | Runs the software, checks each acceptance criterion and tries to break it | Sonnet |
 | `deploy` | Deployment reviewer | Steps that do not work, unsafe migrations, weak rollback, missing alerts | Same as your session |
 
@@ -82,6 +82,16 @@ The reviewers have no file-editing tools. The code reviewer, tester and deployme
 Reviews use extra tokens. Add `--quick` to skip them for simple work, for example `/idea-to-app next --quick`. You can also call a role directly: "use the idea-to-app-architecture-reviewer subagent to review docs/ARCHITECTURE.md".
 
 To change a role's model or focus, edit its file in `agents/` and run `./install.sh` again.
+
+## Code style
+
+The plan stage adds `docs/CODE_STYLE.md` to your project: small functions, short files, meaningful names, and comments that explain why rather than what. It is applied in three ways:
+
+1. **Linter:** the first slice sets up hard limits, so `check` fails when they are broken. The defaults are 50 lines per function, 400 per file, complexity 10, nesting 3 and 4 parameters.
+2. **Author:** Claude reads the document before writing each slice and cleans up its own diff.
+3. **Code reviewer:** judges what a linter cannot, such as whether a name is clear or a split makes sense.
+
+Edit `docs/CODE_STYLE.md` to change one project, or `skills/idea-to-app/templates/` to change the defaults for new ones. Existing style documents are kept.
 
 ## What to review at each stage
 
@@ -114,6 +124,7 @@ The skill is plain Markdown:
 ```text
 agents/               one file per reviewer role
 skills/idea-to-app/
+├── templates/        code style and lint limits
 ├── SKILL.md          command routing and rules for every stage
 └── stages/
     ├── spec.md       interview topics and spec structure
